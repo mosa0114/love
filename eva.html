@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d050a" />
+  <title>إلى إيفا 💐❤</title>
+  <meta name="description" content="قلوب تتجمّع حول اسم إيفا… وتتحوّل لبوكيه ورد حصرية" />
+  <meta property="og:title" content="إلى إيفا ❤💐" />
+  <meta property="og:description" content="المسي القلب وشوفي السحر…" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="eva.css" />
+</head>
+<body class="phase-heart">
+
+  <!-- كانفس الحركة الرئيسية: تجمع القلوب -> التحول لبوكيه -> بتلات وشرر -->
+  <canvas id="morphCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ================= المرحلة ١: القلب المتجمّع حول كلمة إيفا ================= -->
+  <section id="heartIntro" class="heart-intro" aria-label="قلب من القلوب حول اسم إيفا">
+    <button type="button" id="heartTrigger" class="heart-trigger" aria-label="اضغطي على القلب لتحويله إلى بوكيه ورد">
+      <span class="heart-trigger__ring" aria-hidden="true"></span>
+      <span class="heart-trigger__eyebrow" id="introEyebrow">كل قلبي إلك</span>
+      <span class="heart-trigger__name" id="introName">إيفا</span>
+      <span class="heart-trigger__hint" id="introHint">المسي القلب ✨</span>
+    </button>
+    <p class="heart-intro__sub" id="introFooter">🎧 شغّلي الصوت وشوفي شنو يصير من تلمسين القلب</p>
+  </section>
+
+  <!-- ================= الشريط العلوي (يظهر بعد التحول) ================= -->
+  <header class="topbar" id="topbar">
+    <a href="./" class="chip-link" aria-label="العودة لصفحة الإهداء">
+      <span>❤</span>
+      <span>الإهداء</span>
+    </a>
+
+    <div class="topbar__actions">
+      <button type="button" class="chip-btn" id="replayMorphBtn" aria-label="إعادة تحوّل القلوب إلى بوكيه">
+        <span>✨</span>
+        <span>إعادة التحوّل</span>
+      </button>
+      <button type="button" class="chip-btn" id="soundBtn" aria-label="تشغيل أو إيقاف الموسيقى">
+        <span class="sound-dot"></span>
+        <span id="soundLabel">موسيقى</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= المرحلة ٢: بوكيه الورد الحصرية ================= -->
+  <main class="stage" id="bouquetStage" aria-hidden="true">
+    <section class="header-text">
+      <span class="eyebrow" id="bqEyebrow">بوكيه حصرية باسمك</span>
+      <h1 class="header-text__title">
+        <span class="header-text__to">إلى</span>
+        <span id="bqName">إيفا</span>
+      </h1>
+      <p class="header-text__sub" id="bqSub">كل قلب انجمع حول اسمك تفتّح وردة… المسي أي وردة</p>
+    </section>
+
+    <!-- البوكيه الحصرية الفاخرة (تغليف أسود مخملي + ذهبي + تول لؤلؤي + 15 وردة وبيوني + أضواء خيطية + قلادة قلب) -->
+    <section class="bouquet-wrap" aria-label="بوكيه ورد حصرية لإيفا">
+      <div class="bouquet-aura" aria-hidden="true"></div>
+
+      <svg id="bouquetSvg" class="bouquet" viewBox="0 0 480 580" role="img" aria-label="بوكيه ورد فاخرة لإيفا">
+        <defs>
+          <!-- ظلال وإضاءات -->
+          <filter id="dropLuxury" x="-22%" y="-22%" width="144%" height="144%">
+            <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#050104" flood-opacity="0.58" />
+          </filter>
+          <filter id="bloomShadow" x="-28%" y="-28%" width="156%" height="156%">
+            <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#140209" flood-opacity="0.52" />
+          </filter>
+          <filter id="fairyGlow" x="-120%" y="-120%" width="340%" height="340%">
+            <feGaussianBlur stdDeviation="4" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="pearlGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.4" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+
+          <!-- تدرجات ورق الكوتور المخملي والذهبي -->
+          <linearGradient id="coutureDark" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2c1220" id="wrapStop1" />
+            <stop offset="50%" stop-color="#190812" id="wrapStop2" />
+            <stop offset="100%" stop-color="#0c0308" id="wrapStop3" />
+          </linearGradient>
+          <linearGradient id="coutureWing" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3c182a" id="wingStop1" />
+            <stop offset="60%" stop-color="#210b16" id="wingStop2" />
+            <stop offset="100%" stop-color="#11040b" id="wingStop3" />
+          </linearGradient>
+          <linearGradient id="coutureIvory" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff8f1" />
+            <stop offset="55%" stop-color="#f2dfd0" />
+            <stop offset="100%" stop-color="#cbb09c" />
+          </linearGradient>
+          <linearGradient id="organzaSheer" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff7f9" stop-opacity="0.48" />
+            <stop offset="60%" stop-color="#f8d7e0" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#f3c68f" stop-opacity="0.1" />
+          </linearGradient>
+          <linearGradient id="goldFoil" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff1c2" />
+            <stop offset="45%" stop-color="#e7be6a" />
+            <stop offset="100%" stop-color="#9e7127" />
+          </linearGradient>
+          <linearGradient id="goldLocket" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff3cc" />
+            <stop offset="40%" stop-color="#e9be69" />
+            <stop offset="100%" stop-color="#a57428" />
+          </linearGradient>
+
+          <!-- تدرجات الأوراق والسيقان -->
+          <linearGradient id="leafEmerald" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#487c5d" />
+            <stop offset="55%" stop-color="#244f38" />
+            <stop offset="100%" stop-color="#112b1d" />
+          </linearGradient>
+          <linearGradient id="leafGoldSage" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#87b298" />
+            <stop offset="100%" stop-color="#3a684e" />
+          </linearGradient>
+          <linearGradient id="leafGolden" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fae1a4" />
+            <stop offset="55%" stop-color="#c99b4a" />
+            <stop offset="100%" stop-color="#7d581c" />
+          </linearGradient>
+          <linearGradient id="stemGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1c402b" />
+            <stop offset="50%" stop-color="#3c6f50" />
+            <stop offset="100%" stop-color="#15301f" />
+          </linearGradient>
+
+          <!-- تدرج الشريط الحريري -->
+          <linearGradient id="ribbonMain" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e33663" />
+            <stop offset="50%" stop-color="#9f163b" />
+            <stop offset="100%" stop-color="#5a091f" />
+          </linearGradient>
+          <linearGradient id="ribbonShine" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffb1c6" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#5a091f" stop-opacity="0.08" />
+          </linearGradient>
+
+          <!-- تدرجات الورود والبيوني (تتبدل حسب اللوحة المختارة) -->
+          <radialGradient id="roseGradA" cx="38%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#ff7a99" />
+            <stop offset="48%" stop-color="#cc1842" />
+            <stop offset="100%" stop-color="#5e051b" />
+          </radialGradient>
+          <radialGradient id="roseGradAInner" cx="46%" cy="40%" r="64%">
+            <stop offset="0%" stop-color="#ffa9be" />
+            <stop offset="46%" stop-color="#ad0f35" />
+            <stop offset="100%" stop-color="#420312" />
+          </radialGradient>
+
+          <radialGradient id="roseGradB" cx="38%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#ffe1e9" />
+            <stop offset="52%" stop-color="#ee789a" />
+            <stop offset="100%" stop-color="#9e2c50" />
+          </radialGradient>
+          <radialGradient id="roseGradBInner" cx="46%" cy="40%" r="64%">
+            <stop offset="0%" stop-color="#fff4f7" />
+            <stop offset="50%" stop-color="#d6547a" />
+            <stop offset="100%" stop-color="#761a38" />
+          </radialGradient>
+
+          <radialGradient id="roseGradC" cx="38%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="52%" stop-color="#fce9da" />
+            <stop offset="100%" stop-color="#d4aa92" />
+          </radialGradient>
+          <radialGradient id="roseGradCInner" cx="46%" cy="40%" r="64%">
+            <stop offset="0%" stop-color="#fffdf9" />
+            <stop offset="55%" stop-color="#f3d4c2" />
+            <stop offset="100%" stop-color="#b4836d" />
+          </radialGradient>
+        </defs>
+
+        <g class="bouquet-body">
+          <!-- ١. هالة التول اللؤلؤي الشفاف خلف البوكيه (توقيع حصري) -->
+          <g class="layer-organza bloom-wrap">
+            <path d="M74,174 Q58,108 118,86 Q162,48 214,68 Q240,34 266,68 Q318,48 362,86 Q422,108 406,174 Q438,236 382,296 L240,414 L98,296 Q42,236 74,174 Z"
+                  fill="url(#organzaSheer)" stroke="#fff4f744" stroke-width="1.2" />
+          </g>
+
+          <!-- ٢. ورق الكوتور المعماري الخلفي (أسود مخملي + خطوط ذهبية مزدوجة) -->
+          <g class="layer-wrap-back bloom-wrap" filter="url(#dropLuxury)">
+            <!-- الأجنحة الجانبية الهندسية -->
+            <path d="M108,82 L38,186 L92,298 L206,412 L240,412 L192,104 Z" fill="url(#coutureWing)" stroke="url(#goldFoil)" stroke-width="1.5" />
+            <path d="M372,82 L442,186 L388,298 L274,412 L240,412 L288,104 Z" fill="url(#coutureWing)" stroke="url(#goldFoil)" stroke-width="1.5" />
+            <!-- القمة الوسطية الخلفية المزدوجة على شكل تاج -->
+            <path d="M168,54 L240,92 L312,54 L366,144 L274,412 L206,412 L114,144 Z" fill="url(#coutureDark)" stroke="url(#goldFoil)" stroke-width="1.7" />
+            <!-- بطانة كريمية ناعمة داخلية -->
+            <path d="M104,146 Q152,88 240,104 Q328,88 376,146 L354,284 L240,398 L126,284 Z" fill="url(#coutureIvory)" opacity="0.92" stroke="url(#goldFoil)" stroke-width="1" />
+          </g>
+
+          <!-- ٣. السيقان والأوراق الخضراء والذهبية -->
+          <g id="stemsBackLayer"></g>
+          <g id="foliageLayer"></g>
+
+          <!-- ٤. جيبسوفيلا خلفية + سلك الأضواء الخيطية الخلفي -->
+          <g id="gypsoBackLayer"></g>
+
+          <!-- ٥. البراعم + الورود والبيوني الـ 15 بتوزيع تاج قلبي حصري -->
+          <g id="budsLayer"></g>
+          <g id="rosesLayer"></g>
+
+          <!-- ٦. أضواء الفيري لايت الدافئة + لمسات جيبسوفيلا أمامية -->
+          <g id="fairyWireLayer"></g>
+          <g id="gypsoFrontLayer"></g>
+
+          <!-- ٧. السيقان السفلية -->
+          <g id="stemsBottomLayer"></g>
+
+          <!-- ٨. ورق الكوتور الأمامي المطوي مع ختم اسم إيفا الذهبي -->
+          <g class="layer-wrap-front bloom-wrap" filter="url(#dropLuxury)">
+            <!-- ياقة حريرية كريمية أسفل الورود -->
+            <path d="M98,278 Q170,330 240,336 Q310,330 382,278 L334,394 L240,432 L146,394 Z" fill="url(#coutureIvory)" opacity="0.94" stroke="url(#goldFoil)" stroke-width="1.2" />
+            <!-- الطية الأمامية اليسرى المخملية -->
+            <path d="M68,262 Q138,334 238,382 L274,418 L220,544 Q192,532 184,512 L204,412 Z" fill="url(#coutureDark)" stroke="url(#goldFoil)" stroke-width="1.6" />
+            <!-- الطية الأمامية اليمنى المخملية -->
+            <path d="M412,262 Q342,334 242,382 L206,418 L260,544 Q288,532 296,512 L276,412 Z" fill="url(#coutureWing)" stroke="url(#goldFoil)" stroke-width="1.6" />
+            <!-- مثلث الختم الذهبي بالوسط فوق الشريط -->
+            <path d="M180,342 Q240,368 300,342 L276,406 L204,406 Z" fill="url(#coutureDark)" stroke="url(#goldFoil)" stroke-width="1.2" />
+            <text x="240" y="381" text-anchor="middle" fill="url(#goldFoil)" font-family="'Aref Ruqaa', serif" font-size="18" font-weight="700" id="wrapEmbossedName">إيفا</text>
+          </g>
+
+          <!-- ٩. الفيونكة المزدوجة (حرير + ذهبي) -->
+          <g class="layer-ribbon bloom-wrap" filter="url(#dropLuxury)">
+            <!-- ذيول الشريط الحريرية -->
+            <path d="M226,414 Q192,464 166,520 L185,509 L196,528 Q216,474 236,420 Z" fill="url(#ribbonMain)" stroke="url(#goldFoil)" stroke-width="0.9" />
+            <path d="M254,414 Q288,464 314,520 L295,509 L284,528 Q264,474 244,420 Z" fill="url(#ribbonMain)" stroke="url(#goldFoil)" stroke-width="0.9" />
+            <!-- ذيل ذهبي رفيع مرافق -->
+            <path d="M232,418 Q214,472 206,516" fill="none" stroke="url(#goldFoil)" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+            <path d="M248,418 Q266,472 274,516" fill="none" stroke="url(#goldFoil)" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+
+            <!-- حزام الخصر -->
+            <rect x="198" y="398" width="84" height="23" rx="11" fill="url(#ribbonMain)" stroke="url(#goldFoil)" stroke-width="1.1" />
+            <rect x="200" y="400" width="80" height="8" rx="4" fill="url(#ribbonShine)" />
+
+            <!-- أجنحة الفيونكة الخلفية الذهبية -->
+            <path d="M236,408 C196,362 142,374 148,408 C154,436 202,434 236,414 Z" fill="url(#goldFoil)" opacity="0.9" />
+            <path d="M244,408 C284,362 338,374 332,408 C326,436 278,434 244,414 Z" fill="url(#goldFoil)" opacity="0.9" />
+
+            <!-- أجنحة الفيونكة الأمامية الحريرية -->
+            <path d="M236,408 C202,372 158,384 162,410 C166,432 204,430 236,413 Z" fill="url(#ribbonMain)" />
+            <path d="M233,408 C204,386 174,394 176,408 C178,420 205,420 233,412 Z" fill="url(#ribbonShine)" />
+
+            <path d="M244,408 C278,372 322,384 318,410 C314,432 276,430 244,413 Z" fill="url(#ribbonMain)" />
+            <path d="M247,408 C276,386 306,394 304,408 C302,420 275,420 247,412 Z" fill="url(#ribbonShine)" />
+
+            <!-- العقدة الوسطية -->
+            <rect x="226" y="396" width="28" height="27" rx="10" fill="url(#ribbonMain)" stroke="url(#goldFoil)" stroke-width="1.4" />
+            <ellipse cx="240" cy="404" rx="8.5" ry="4" fill="#ffffff38" />
+          </g>
+
+          <!-- ١٠. قلادة القلب الذهبية المعلّقة باسم إيفا (تفتح كرت الإهداء) -->
+          <g class="locket-tag bloom-wrap" id="locketTag" role="button" tabindex="0" aria-label="افتحي كرت الإهداء">
+            <path d="M240,423 Q272,442 294,462" fill="none" stroke="url(#goldFoil)" stroke-width="1.8" />
+            <g transform="translate(296, 464) rotate(-10)" filter="url(#dropLuxury)">
+              <!-- حلقة القلادة -->
+              <circle cx="0" cy="-2" r="4.5" fill="none" stroke="url(#goldFoil)" stroke-width="2" />
+              <!-- جسم القلب الذهبي -->
+              <path d="M0,12 C0,3 -14,-4 -24,4 C-34,12 -32,29 -18,42 C-8,51 0,58 0,58 C0,58 8,51 18,42 C32,29 34,12 24,4 C14,-4 0,3 0,12 Z"
+                    fill="url(#goldLocket)" stroke="#fff5d4" stroke-width="1.3" />
+              <!-- قلب داخلي محفور -->
+              <path d="M0,16 C0,9 -10,4 -17,10 C-24,16 -23,27 -13,37 C-6,43 0,49 0,49 C0,49 6,43 13,37 C23,27 24,16 17,10 C10,4 0,9 0,16 Z"
+                    fill="#320c1a" stroke="#fff0be" stroke-width="0.9" />
+              <text x="0" y="33" text-anchor="middle" fill="#fff2c8" font-family="'Aref Ruqaa', serif" font-size="15" font-weight="700" id="locketName">إيفا</text>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </section>
+
+    <!-- بطاقة الرسالة المخفية لكل وردة -->
+    <section class="rose-note-wrap" aria-live="polite">
+      <div class="rose-note" id="roseNoteBox">
+        <div class="rose-note__head">
+          <span class="rose-note__badge" id="roseBadge">🌹 المسِي أي وردة بالبوكيه</span>
+          <span class="rose-note__count" id="roseCount">0 / 15</span>
+        </div>
+        <p class="rose-note__text" id="roseNoteText">كل وردة من الـ 15 تخبّي كلمة خاصة إلك يا إيفا… اختاري وردة</p>
+      </div>
+    </section>
+
+    <!-- ألوان البوكيه + فتح كرت الإهداء -->
+    <section class="controls-bar">
+      <div class="palette-picker" role="group" aria-label="اختيار لون البوكيه">
+        <button type="button" class="swatch is-active" data-theme="velvet" title="مخملي ملكي">
+          <span style="background:linear-gradient(135deg,#ff6489,#730722)"></span>
+          <small>ملكي</small>
+        </button>
+        <button type="button" class="swatch" data-theme="blush" title="وردي لؤلؤي">
+          <span style="background:linear-gradient(135deg,#ffd5e5,#d65682)"></span>
+          <small>وردي</small>
+        </button>
+        <button type="button" class="swatch" data-theme="champagne" title="شامبين ذهبي">
+          <span style="background:linear-gradient(135deg,#fff8ec,#d9ad68)"></span>
+          <small>ذهبي</small>
+        </button>
+        <button type="button" class="swatch" data-theme="amethyst" title="بنفسجي ساحر">
+          <span style="background:linear-gradient(135deg,#e2c2ff,#7924c9)"></span>
+          <small>بنفسجي</small>
+        </button>
+        <button type="button" class="swatch" data-theme="crimson" title="قرمزي وأبيض">
+          <span style="background:linear-gradient(135deg,#ffffff,#c81941)"></span>
+          <small>قرمزي</small>
+        </button>
+      </div>
+
+      <button type="button" class="card-cta" id="openCardBtn">
+        <span>💌</span>
+        <span>افتحي كرت البوكيه</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- زر التعديل العائم -->
+  <button type="button" class="edit-fab" id="editFab" aria-label="تعديل إهداء إيفا">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+    <span>تعديل</span>
+  </button>
+
+  <!-- ================= نافذة كرت الإهداء ================= -->
+  <div class="modal" id="cardModal" aria-hidden="true" role="dialog" aria-labelledby="cardModalTitle">
+    <div class="modal__backdrop" id="cardBackdrop"></div>
+    <article class="florist-card">
+      <button type="button" class="icon-btn florist-card__close" id="closeCardBtn" aria-label="إغلاق">✕</button>
+      <div class="florist-card__inner">
+        <div class="florist-card__crest">❤ 🌹 ❤</div>
+        <p class="florist-card__to" id="cardModalTitle">إلى إيفا</p>
+        <div class="florist-card__body" id="cardBody"></div>
+        <p class="florist-card__sign" id="cardSign">— بكل حب ❤</p>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= لوحة التعديل والمشاركة ================= -->
+  <div class="modal" id="editorModal" aria-hidden="true" role="dialog" aria-labelledby="editorTitle">
+    <div class="modal__backdrop" id="editorBackdrop"></div>
+    <div class="modal__sheet">
+      <header class="modal__head">
+        <div>
+          <h2 class="modal__title" id="editorTitle">تعديل هدية القلوب والبوكيه</h2>
+          <p class="modal__sub">عدّل الاسم والرسائل وثبّت رابط أغنية لو تحب</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeEditorBtn" aria-label="إغلاق">✕</button>
+      </header>
+
+      <div class="modal__body">
+        <div class="field-row">
+          <label class="field">
+            <span>الاسم داخل القلب والبوكيه</span>
+            <input type="text" id="edName" placeholder="إيفا" />
+          </label>
+          <label class="field">
+            <span>التوقيع (من)</span>
+            <input type="text" id="edFrom" placeholder="بكل حب" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>الجملة الترحيبية تحت الاسم</span>
+          <input type="text" id="edSub" />
+        </label>
+
+        <label class="field">
+          <span>رابط أغنية مباشر اختياري (MP3)</span>
+          <input type="url" id="edSongUrl" placeholder="https://example.com/song.mp3 (اختياري)" dir="ltr" />
+        </label>
+
+        <label class="field">
+          <span>رسالة كرت البوكيه (كل فقرة بسطر)</span>
+          <textarea id="edCardText" rows="4"></textarea>
+        </label>
+
+        <label class="field">
+          <span>رسائل الورود الـ 15 (كل وردة بسطر)</span>
+          <textarea id="edRoseNotes" rows="6"></textarea>
+        </label>
+
+        <div class="share-box">
+          <h3>🔗 مشاركة الرابط على التلفون</h3>
+          <p>ينسخ رابط مباشر يبدأ بتجمّع القلوب حول الاسم ثم تتحوّل للبوكيه بدون زر التعديل.</p>
+          <div class="share-btns">
+            <button type="button" class="action-btn action-btn--gold" id="copyLinkBtn">📋 نسخ الرابط</button>
+            <button type="button" class="action-btn action-btn--wa" id="waLinkBtn">💬 إرسال بالواتساب</button>
+          </div>
+        </div>
+
+        <div class="reset-row">
+          <button type="button" class="text-btn" id="resetBtn">↺ رجوع للإعدادات الأصلية</button>
+        </div>
+      </div>
+
+      <footer class="modal__foot">
+        <button type="button" class="action-btn action-btn--primary" id="saveBtn">✓ حفظ وتثبيت التعديلات</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="eva.js"></script>
+</body>
+</html>
