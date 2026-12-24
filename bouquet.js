@@ -672,12 +672,18 @@ function animateFx() {
 if (!reduceMotion) animateFx();
 
 /* =====================================================
-   موسيقى هادئة مدمجة + رنّة ناعمة عند لمس الوردة
+   الأغنية المدمجة الثابتة للكل (song.m4a)
    ===================================================== */
+const bqAudio = new Audio("song.m4a");
+bqAudio.loop = true;
+bqAudio.preload = "auto";
+bqAudio.playsInline = true;
+
 const ambient = {
   ctx: null,
   timer: null,
   playing: false,
+  usingFile: true,
   step: 0,
   ensure() {
     if (!this.ctx) {
@@ -703,6 +709,7 @@ const ambient = {
     osc.stop(now + dur + 0.05);
   },
   chime(idx) {
+    if (this.usingFile) return;
     const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
     this.tone(scale[idx % scale.length], 1.1, 0.075);
   },
@@ -710,22 +717,27 @@ const ambient = {
     if (this.playing) {
       this.playing = false;
       clearInterval(this.timer);
+      bqAudio.pause();
       $("#soundBtn").classList.remove("is-playing");
       $("#soundLabel").textContent = "موسيقى";
       return;
     }
-    this.ensure();
     this.playing = true;
+    this.usingFile = true;
     $("#soundBtn").classList.add("is-playing");
     $("#soundLabel").textContent = "شغّالة";
-    const notes = [523.25, 659.25, 783.99, 987.77, 880.0, 659.25, 587.33, 493.88, 440.0, 523.25, 659.25, 783.99];
-    const playOne = () => {
-      if (!this.playing) return;
-      this.tone(notes[this.step % notes.length], 1.6, 0.055);
-      this.step++;
-    };
-    playOne();
-    this.timer = setInterval(playOne, 480);
+    bqAudio.play().catch(() => {
+      this.usingFile = false;
+      this.ensure();
+      const notes = [523.25, 659.25, 783.99, 987.77, 880.0, 659.25, 587.33, 493.88, 440.0, 523.25, 659.25, 783.99];
+      const playOne = () => {
+        if (!this.playing) return;
+        this.tone(notes[this.step % notes.length], 1.6, 0.055);
+        this.step++;
+      };
+      playOne();
+      this.timer = setInterval(playOne, 480);
+    });
   }
 };
 $("#soundBtn").addEventListener("click", () => ambient.toggle());

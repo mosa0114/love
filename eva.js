@@ -1,22 +1,24 @@
 /* =====================================================
    إعدادات صفحة إيفا الافتراضية (تتعدل مباشرة من الموقع)
    ===================================================== */
+const DEFAULT_SONG_SRC = "song.m4a";
+
 const DEFAULT_EVA = {
-  name: "إيفا",
-  from: "بكل حب",
-  sub: "كل قلب انجمع حول اسمك تفتّح وردة… المسي أي وردة",
+  name: "إيفوش حب حياتي",
+  from: "ميري ته موسى",
+  sub: "كل قلب انجمع حول اسمج تفتّح وردة… المسي أي وردة",
   theme: "velvet",
   songUrl: "",
   cardLines: [
-    "إيفا… كل القلوب اللي انجمعت حول اسمك ما تكفي توصف قد إيش إنتِ غالية على قلبي.",
-    "حبيت أحوّلها إلك لبوكيه ورد حصرية ما تذبل أبداً، مثل جمالك ومكانتك بحياتي.",
-    "دائماً تبقين أجمل صدفة وأحلى شي صارلي."
+    "إيفوش… كل القلوب اللي انجمعت حول اسمج ما تكفي توصف قد إيش إنتِ غالية على قلبي.",
+    "حبيت أحوّلها إلك لبوكيه ورد حصرية ما تذبل أبداً، مثل جمالج ومكانتج بحياتي.",
+    "دائماً تبقين أجمل صدفة وأحلى كومك تشتك صارلي."
   ],
   roseNotes: [
-    "إيفا… اسمك وحده يخلّي قلبي يبتسم ❤",
+    "إيفوش… اسمج وحده يخلّي قلبي يبتسم ❤",
     "إنتِ أجمل وردة تفتّحت بحياتي كلها 🌹",
     "كل نبضة بقلبي تنادي باسمك ✨",
-    "ضحكتك هي أحلى موسيقى أسمعها كل يوم",
+    "ضحكتج هي أحلى موسيقى أسمعها كل يوم",
     "وجودك بحياتي نعمة أشكر ربي عليها دائماً 🤲",
     "عيونك فيها سحر ما ينوصف بكلام 💫",
     "معاك حتى اللحظات البسيطة تصير أجمل ذكرى",
@@ -133,6 +135,11 @@ function encodeShare(cfg) {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+function cleanSongUrl(u) {
+  const s = (u || "").trim();
+  return /^https?:\/\/.+/i.test(s) ? s : "";
+}
+
 function decodeShare(hash) {
   const m = hash.match(/eva=([A-Za-z0-9_-]+)/);
   if (!m) return null;
@@ -149,7 +156,7 @@ function decodeShare(hash) {
       from: d.f || DEFAULT_EVA.from,
       sub: d.s || DEFAULT_EVA.sub,
       theme: THEMES[d.t] ? d.t : DEFAULT_EVA.theme,
-      songUrl: d.u || "",
+      songUrl: cleanSongUrl(d.u),
       cardLines: Array.isArray(d.c) && d.c.length ? d.c : DEFAULT_EVA.cardLines,
       roseNotes: Array.isArray(d.r) && d.r.length ? d.r : DEFAULT_EVA.roseNotes
     };
@@ -166,7 +173,9 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_EVA);
-    return { ...structuredClone(DEFAULT_EVA), ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    parsed.songUrl = cleanSongUrl(parsed.songUrl);
+    return { ...structuredClone(DEFAULT_EVA), ...parsed };
   } catch {
     return structuredClone(DEFAULT_EVA);
   }
@@ -698,9 +707,8 @@ function startMorphToBouquet() {
   document.body.classList.remove("phase-heart");
   document.body.classList.add("phase-morphing");
 
-  // تشغيل الموسيقى تلقائياً عند لمس القلب
+  // تشغيل الأغنية المدمجة تلقائياً عند لمس القلب
   music.startIfNotPlaying();
-  music.playMorphArpeggio();
 
   // موجة ضوئية ذهبية من القلب
   shockwaves.push({ x: W / 2, y: H / 2 - 12, r: 24, maxR: Math.max(W, H) * 0.58, alpha: 0.9 });
@@ -896,15 +904,19 @@ function tickCanvas(now) {
 }
 
 /* =====================================================
-   الموسيقى الهادئة المدمجة + دعم رابط MP3 مباشر
+   الأغنية المدمجة الثابتة للكل (song.m4a) + دعم رابط اختياري
    ===================================================== */
 const extAudio = new Audio();
 extAudio.loop = true;
+extAudio.preload = "auto";
+extAudio.playsInline = true;
+extAudio.src = cleanSongUrl(state.songUrl) || DEFAULT_SONG_SRC;
 
 const music = {
   ctx: null,
   timer: null,
   playing: false,
+  usingFile: true,
   step: 0,
   ensure() {
     if (!this.ctx) {
@@ -929,18 +941,21 @@ const music = {
     osc.start(now);
     osc.stop(now + dur + 0.05);
   },
-  playMorphArpeggio() {
-    [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5].forEach((f, i) => {
-      setTimeout(() => this.tone(f, 1.3, 0.075), i * 85);
-    });
-  },
   chime(idx) {
+    if (this.usingFile) return;
     const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
     this.tone(scale[idx % scale.length], 1.15, 0.075);
   },
   setUI(on) {
     $("#soundBtn").classList.toggle("is-playing", on);
-    $("#soundLabel").textContent = on ? "شغّالة" : "موسيقى";
+    $("#soundLabel").textContent = on ? "الأغنية شغّالة" : "تشغيل الأغنية";
+  },
+  syncSource() {
+    const desired = cleanSongUrl(state.songUrl) || DEFAULT_SONG_SRC;
+    if (!extAudio.src.endsWith(desired) && extAudio.src !== desired) {
+      extAudio.src = desired;
+      extAudio.load();
+    }
   },
   startIfNotPlaying() {
     if (this.playing) return;
@@ -948,13 +963,25 @@ const music = {
   },
   start() {
     this.stop(true);
+    this.syncSource();
     this.playing = true;
+    this.usingFile = true;
     this.setUI(true);
-    if (state.songUrl && /^https?:\/\//i.test(state.songUrl)) {
-      extAudio.src = state.songUrl;
-      extAudio.play().catch(() => this.startSynthLoop());
-    } else {
-      this.startSynthLoop();
+    const p = extAudio.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        // لو الرابط المخصص فشل نرجع للأغنية المدمجة song.m4a
+        if (cleanSongUrl(state.songUrl)) {
+          extAudio.src = DEFAULT_SONG_SRC;
+          extAudio.play().catch(() => { this.usingFile = false; this.startSynthLoop(); });
+        } else {
+          this.usingFile = false;
+          this.startSynthLoop();
+        }
+      });
+    }
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `إلى ${state.name}`, artist: state.from });
     }
   },
   startSynthLoop() {
@@ -1019,17 +1046,20 @@ function selectRose(idx, clientX, clientY) {
 }
 
 function renderTexts() {
+  const shortName = state.name.length > 8 ? state.name.split(/\s+/)[0] : state.name;
   document.title = `إلى ${state.name} 💐❤`;
-  $("#introName").textContent = state.name;
+  const introEl = $("#introName");
+  introEl.textContent = state.name;
+  introEl.classList.toggle("is-long", state.name.length > 7);
   $("#bqName").textContent = state.name;
   $("#bqSub").textContent = state.sub;
-  $("#wrapEmbossedName").textContent = state.name;
-  $("#locketName").textContent = state.name;
+  $("#wrapEmbossedName").textContent = shortName;
+  $("#locketName").textContent = shortName;
   $("#cardModalTitle").textContent = "إلى " + state.name;
   $("#cardSign").textContent = "— " + state.from + " ❤";
 
   if (activeRoseIdx === -1) {
-    $("#roseNoteText").textContent = `كل وردة من الـ 15 تخبّي كلمة خاصة إلك يا ${state.name}… اختاري وردة`;
+    $("#roseNoteText").textContent = `كل وردة من الـ 15 تخبّي كلمة خاصة إلك يا ${shortName}… اختاري وردة`;
   } else {
     $("#roseNoteText").textContent = state.roseNotes[activeRoseIdx] || "";
   }
@@ -1082,7 +1112,7 @@ function collectEdits() {
   state.name = $("#edName").value.trim() || DEFAULT_EVA.name;
   state.from = $("#edFrom").value.trim() || DEFAULT_EVA.from;
   state.sub = $("#edSub").value.trim() || DEFAULT_EVA.sub;
-  state.songUrl = $("#edSongUrl").value.trim();
+  state.songUrl = cleanSongUrl($("#edSongUrl").value);
   const cLines = $("#edCardText").value.split(/\n+/).map(x => x.trim()).filter(Boolean);
   state.cardLines = cLines.length ? cLines : DEFAULT_EVA.cardLines;
   const rLines = $("#edRoseNotes").value.split(/\n+/).map(x => x.trim()).filter(Boolean);

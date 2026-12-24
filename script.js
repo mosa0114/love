@@ -593,7 +593,8 @@ const synth = new RomanticSynth();
 
 let playlist = [];
 let curIdx = 0;
-let repoSongAvailable = false;
+let repoSongSrc = "song.m4a";
+let repoSongAvailable = true;
 let blobUrls = [];
 let userUnlockedAudio = false;
 
@@ -622,12 +623,13 @@ synth.onTick = sec => {
 };
 
 async function checkRepoSong() {
-  try {
-    const res = await fetch("song.mp3", { method: "HEAD" });
-    return res.ok;
-  } catch {
-    return false;
+  for (const file of ["song.m4a", "song.mp3"]) {
+    try {
+      const res = await fetch(file, { method: "HEAD" });
+      if (res.ok) { repoSongSrc = file; return true; }
+    } catch {}
   }
+  return false;
 }
 
 async function rebuildPlaylist(keepCurrentId = null) {
@@ -649,9 +651,9 @@ async function rebuildPlaylist(keepCurrentId = null) {
   (state.urlSongs || []).forEach(item => {
     next.push({ id: item.id, title: item.title || "أغنية برابط", artist: "رابط مباشر", type: "url", src: item.src });
   });
-  // ٣. ملف song.mp3 المرفوع بالمستودع إن وُجد
+  // ٣. الأغنية المدمجة الثابتة بالموقع
   if (repoSongAvailable) {
-    next.push({ id: "repo-song", title: "أغنيتنا", artist: "مرفوعة بالموقع", type: "repo", src: "song.mp3" });
+    next.push({ id: "repo-song", title: "أغنيتنا", artist: "مرفوعة بالموقع", type: "repo", src: repoSongSrc });
   }
   // ٤. الموسيقى الرومانسية المدمجة
   BUILTIN_SONGS.forEach(b => next.push({ ...b }));
@@ -1155,9 +1157,10 @@ giftEl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "
     document.body.classList.remove("locked");
   }
 
-  // فحص وجود song.mp3 بالموقع بدون تأخير التحميل
+  // فحص وجود الأغنية بالموقع فقط لو تغيّر المسار أو الحالة
+  const prevAvail = repoSongAvailable, prevSrc = repoSongSrc;
   repoSongAvailable = await checkRepoSong();
-  if (repoSongAvailable) {
+  if (repoSongAvailable !== prevAvail || repoSongSrc !== prevSrc) {
     await rebuildPlaylist();
   }
 })();
